@@ -83,6 +83,7 @@ impl DuelStatus {
     }
 }
 
+#[allow(unused)]
 fn strategy_a(mut line_chars: std::str::Chars) -> i8 {
     let opponent_move = ElfMove::from_char(line_chars.nth(0).unwrap());
     assert_eq!(line_chars.nth(0), Some(' '));

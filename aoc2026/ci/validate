@@ -1,0 +1,21 @@
+#!/usr/bin/env python
+
+import subprocess
+from dataclasses import dataclass
+
+@dataclass
+class Check:
+    name: str
+    command: tuple[str, ...]
+
+def run_checks(checklist: list[Check]):
+    for check in checklist:
+        print(f"--> {check.name}")
+        subprocess.run(check.command)
+
+CHECKS = [
+    Check(name="fmt", command=("cargo", "fmt"))
+]
+
+if __name__ == "__main__":
+    run_checks(CHECKS)
