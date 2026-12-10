@@ -23,7 +23,7 @@ enum Waypoint {
 
 #[derive(Debug)]
 enum WpError {
-    // #[allow(unused)]
+    #[allow(unused)]
     UnsupportedChar(char),
 }
 impl Waypoint {
@@ -70,7 +70,7 @@ fn parse_token_seq(line: &str) -> Result<Vec<Waypoint>, WpError>
 {
     line.chars()
     .map(Waypoint::try_from)
-    .collect::<Result<Vec<_>, _>>()
+    .collect()
 }
 
 fn compute_distance(waypoints: &[Waypoint]) -> usize {

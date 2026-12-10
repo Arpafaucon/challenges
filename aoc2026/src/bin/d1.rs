@@ -5,10 +5,19 @@ use clap::Parser;
 
 type IdType = u32;
 
-#[derive(Eq, PartialEq)]
+/// A weird payload type whose comparison function only looks at v
 struct Payload<K: Eq, V: Ord + Eq, const REV: bool> {
     k: K,
     v: V,
+}
+
+impl<K: Eq, V: Ord + Eq, const REV: bool>PartialEq for Payload<K,V,REV> {
+fn eq(&self, other: &Self) -> bool {
+    self.v.eq(&other.v)
+}
+}
+
+impl<K: Eq, V: Ord + Eq, const REV: bool> Eq for Payload<K, V, REV> {
 }
 
 impl<K: Eq, V: Ord + Eq, const REV: bool> Ord for Payload<K, V, REV> {

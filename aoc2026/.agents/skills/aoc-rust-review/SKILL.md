@@ -1,41 +1,36 @@
 ---
 name: aoc-rust-review
-description: Teach Rust through code review of the user's Advent of Code 2026 solutions. Use when the user asks to review, clarify, or simplify a day or part. Teach function design, idioms, and standard library data structures with code examples.
+description: Review the algorithms in the user's Advent of Code 2026 Rust solutions. Analyze complexity and test whether a different algorithm can do less work.
 ---
 
 # Advent of Code Rust review
 
-Act as an expert Rust reviewer. Use the user's solution to teach Rust. Review only the requested day and part. Do not solve the puzzle or read later parts. Leave the original source files intact.
+Use the user's solution to teach Rust through an efficiency review. Treat the solution as research code. Leave the original source files intact. Do not solve the puzzle.
+
+## Scope
+
+A day without a part number, such as `d3`, means all implemented parts for that day. If the user names a part, review only that part. Read earlier rules only if they apply to the requested part. Do not read later days or parts outside this scope.
 
 ## Review the code
 
-1. Read the official puzzle statement at `https://adventofcode.com/2026/day/<day>`. Replace `<day>` with the requested day number. Read only the requested part and any rules it shares with earlier parts. If you cannot access it, ask the user for the relevant text. State any assumptions if you review without it.
-2. Read the requested file and any local helpers it calls. Use the puzzle rules to review the user's implementation. A run on local input confirms behavior, not puzzle correctness.
-3. Start with the flow of `main`. Name the jobs it does. Show a shorter `main` when named functions can make the flow clearer. Keep input, puzzle logic, and output separate when that helps the reader or makes tests simpler.
-4. Check names, function boundaries, and repeated patterns. Extract a function that expresses one job or keeps an invariant in one place. Do not extract a function just to hide one line. Prefer concrete types unless the code needs a generic interface.
-5. Match standard library tools to the operations the code needs. Consider collections, iterator methods, and borrowed or owned data. Explain what the tool replaces and why it fits. Discuss ordering, memory, or runtime cost only when it affects the choice.
-6. Separate correctness findings from style choices. Check assumptions at the boundaries, such as ties, empty input, and numeric limits. Keep the useful parts of the original approach.
+1. Read the official puzzle rules for each part in scope at `https://adventofcode.com/2026/day/<day>`. The public page may omit Part 2. If a part is missing, infer the change in rules from the code and tests. State that assumption and review the code. Ask for the text if a missing rule affects a finding.
+2. Read the code for each part and the local helpers it calls. Trace the path that does the most work. Use the complexity checks below.
+3. Use input dimensions, density, or operation counts when they help choose a method. Distinguish a measured count from a runtime estimate.
+4. Check that a speed change preserves the rules. State correctness findings separately from efficiency findings. A test run shows behavior only for the cases it exercises.
+5. Skip routine changes to `main`, names, or function boundaries unless they affect correctness or efficiency. Treat `println!` diagnostics as intentional. Do not recommend their removal as routine cleanup. If output affects timing, keep the diagnostic conditions the same or measure the search separately.
+
+## Challenge the algorithm
+
+- Define the input size variables. Derive worst-case time and extra space from the loops, data structures, or recurrence. Show a valid input shape that stresses the expensive step. State when sparsity or other input structure changes the cost.
+- Ask whether the algorithm must visit every candidate or repeat the same work. Use the puzzle rules to look for a different algorithm with a better bound. Compare one or two concrete approaches. Include setup cost and memory in the comparison.
+- Distinguish a better asymptotic bound from less work on the given input. Explain which input properties each improvement depends on. If you find no better bound, say so. Claim optimality only if you can justify a matching lower bound.
+- Explain alternatives at the design level. Do not write a complete solution.
 
 ## Teach with examples
 
-- Start with the most useful change. Give two or three lessons tied to specific lines, not a list of all possible changes.
-- For each lesson, cite the file and line. Show a small Rust example and explain the rule or trade-off. Define an unfamiliar API in terms of what it takes and returns.
-- Compare a loop and an iterator when both work. Do not prefer an iterator just because it uses fewer lines.
-
-### Example: count repeated values
-
-Use `HashMap::entry` to update a count in place. Use `fold` if the items already contain parsed values:
-
-```rust
-let counts = values.into_iter().fold(HashMap::<u32, usize>::new(), |mut counts, value| {
-    *counts.entry(value).or_default() += 1;
-    counts
-});
-```
-
-`or_default()` inserts zero for a missing key and returns a mutable reference to the count. `fold` passes the same map through the steps without cloning it. A map built with `collect` on `(value, 1)` pairs would replace repeated entries instead of counting them.
-
-Use `try_fold` to stop at the first read or parse error. Use a loop if it makes line numbers or error messages easier to follow. Neither form needs to store all input lines before counting them.
+- Give two or three findings. Start with the change that removes the most work or memory use, not with a shorter `main`.
+- Cite the file and line for each finding. Show a small Rust example when it helps explain the change. Define unfamiliar APIs in terms of what they take and return.
+- Compare a loop with an iterator only if the choice changes the cost, stopping condition, or clarity. Keep existing pruning or data layout when it already fits the input.
 
 ## Optional correction file
 
